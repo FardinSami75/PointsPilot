@@ -1,4 +1,4 @@
-// PointPilot core maths. No DOM or network, so it can be tested with node: node tests/core.test.js
+// PointsPilot core maths. No DOM or network, so it can be tested with node: node tests/core.test.js
 (function (root) {
 'use strict';
 
@@ -93,5 +93,5 @@ function nextDue(d, now) {
 
 const api = { today, bonusPct, rate, milesFor, pointsNeeded, dollars, cpp, rank, tripOptions, howMany, nextDue };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
-else root.PointPilotCore = api;
+else root.PointsPilotCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,9 @@
 // Run: node tests/core.test.js
 const assert = require('assert');
-const C = require('../pointpilot-core.js');
+const C = require('../pointspilot-core.js');
 global.window = {};
-require('../pointpilot-data.js');
-const D = window.PointPilotData;
+require('../pointspilot-data.js');
+const D = window.PointsPilotData;
 const mr = D.SOURCES.mr, opt = id => mr.options.find(o => o.id === id);
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
 

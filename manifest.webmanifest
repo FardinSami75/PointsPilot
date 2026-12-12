@@ -1,6 +1,6 @@
 {
-  "name": "PointPilot",
-  "short_name": "PointPilot",
+  "name": "PointsPilot",
+  "short_name": "PointsPilot",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0A1226",

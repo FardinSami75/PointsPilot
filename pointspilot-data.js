@@ -1,4 +1,4 @@
-// PointPilot reference data: transfer partners, ratios, point values and award prices.
+// PointsPilot reference data: transfer partners, ratios, point values and award prices.
 // Checked 2026-12-12. Banks and airlines change these: every value can be overridden in the app's Setup screen.
 // Values are Canadian cents per point. Award prices are one-way "starting at" prices.
 (function () {
@@ -121,5 +121,5 @@ const TIPS = [
   'Award taxes and fees are paid in cash. Aeroplan partners and Qatar keep them low; British Airways flights don\'t.'
 ];
 
-window.PointPilotData = { CHECKED, SOURCES, REGIONS, CABINS, AWARDS, VALUES_SOURCE, CATS, NEO, CARDS, CAT_NOTES, PERKS, TIPS, mk };
+window.PointsPilotData = { CHECKED, SOURCES, REGIONS, CABINS, AWARDS, VALUES_SOURCE, CATS, NEO, CARDS, CAT_NOTES, PERKS, TIPS, mk };
 })();
