@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maxxed</title>
-<meta name="description" content="See exactly what your credit card points are worth for travel, and which card to tap.">
+<title>PointPilot</title>
+<meta name="description" content="Fly further on your points. See exactly what your credit card points are worth for travel, and which card to tap.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Maxxed">
+<meta name="apple-mobile-web-app-title" content="PointPilot">
 <meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C0F17" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
@@ -44,8 +44,8 @@ a{color:var(--accent)}
 header{padding:calc(env(safe-area-inset-top) + 14px) 0 6px}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--display)}
-.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2E63F0,#1638B8);color:var(--accent-ink);display:grid;place-items:center}
-.mark svg{width:22px;height:22px}
+.mark{width:34px;height:34px;display:grid;place-items:center}
+.mark img{display:block;width:34px;height:34px}
 #sync{font-size:13px;color:var(--muted)}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
@@ -114,12 +114,12 @@ table.rates input{min-height:40px;padding:6px 8px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="maxxed-data.js"></script>
-<script src="maxxed-core.js"></script>
+<script src="pointpilot-data.js"></script>
+<script src="pointpilot-core.js"></script>
 <script>
 (function () {
 'use strict';
-const D = window.MaxxedData, C = window.MaxxedCore, cfg = window.MAXXED_CONFIG || {};
+const D = window.PointPilotData, C = window.PointPilotCore, cfg = window.POINTPILOT_CONFIG || {};
 const app = document.getElementById('app');
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -127,10 +127,10 @@ const n0 = n => Math.round(+n || 0).toLocaleString('en-CA');
 const money = n => '$' + (+n || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money0 = n => '$' + Math.round(+n || 0).toLocaleString('en-CA');
 const cents = n => (+n || 0).toFixed(2).replace(/\.?0+$/, '') + '¢';
-const LOGO = '<svg viewBox="80 110 352 302" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="54"><path d="M120 372V160l136 140 116-128" stroke="#fff"/><path d="M300 150h92v92" stroke="#FFC24B"/></svg>';
+const LOGO = '<img src="logo.svg" alt="" width="34" height="34">';
 
 /* ---------------------------------------------------------------- backends */
-const TABLE = 'maxxed_state';
+const TABLE = 'pointpilot_state';
 function SupaBackend(client) {
   return {
     kind: 'cloud',
@@ -145,7 +145,7 @@ function SupaBackend(client) {
   };
 }
 function LocalBackend() {
-  const KEY = 'maxxed-demo-v1';
+  const KEY = 'pointpilot-demo-v1';
   return {
     kind: 'demo',
     async session() { return { user: { id: 'demo', email: 'demo' } }; }, onAuth() {}, async signIn() {}, async signUp() {}, async reset() {},
@@ -203,7 +203,7 @@ function pointValue(sid, mode) {
 /* ------------------------------------------------------------------ shell */
 const VIEWS = [['points', 'Points'], ['trips', 'Trips'], ['tap', 'Which card'], ['wallet', 'Wallet'], ['setup', 'Setup']];
 function shell() {
-  app.innerHTML = `<header><div class="wrap"><div class="brand"><span class="mark">${LOGO}</span>Maxxed</div><div id="sync"></div></div></header>
+  app.innerHTML = `<header><div class="wrap"><div class="brand"><span class="mark">${LOGO}</span>PointPilot</div><div id="sync"></div></div></header>
   <nav><div class="wrap">${VIEWS.map(([k, l]) => `<a href="#${k}">${l}</a>`).join('')}</div></nav>
   <main><div class="wrap" id="view"></div></main>`;
   sync(api.kind === 'demo' ? 'Demo · this browser only' : 'Saved');
@@ -277,7 +277,7 @@ function awardLines(a, r) {
 function viewTrips() {
   const t = S.trip;
   $('#view').innerHTML = `<h2>Plan a trip</h2>
-  <p class="lede">Pick where you want to go. Maxxed shows every way to book it with your points, cheapest first, and whether you have enough.</p>
+  <p class="lede">Pick where you want to go. PointPilot shows every way to book it with your points, cheapest first, and whether you have enough.</p>
   <div class="label">Where to (from Calgary)</div>
   <div class="chips" id="regions">${D.REGIONS.map(r => `<button data-region="${r.id}" aria-pressed="${t.region === r.id}">${esc(r.name)}</button>`).join('')}</div>
   <p class="small" id="regEg"></p>
@@ -482,7 +482,7 @@ document.addEventListener('click', async e => {
   }
   else if (b.id === 'resetVals') { S.vals = {}; S.tb = {}; save(); viewSetup(); toast('Values reset'); }
   else if (b.id === 'copy') { const j = JSON.stringify(S); $('#io').value = j; try { await navigator.clipboard.writeText(j); toast('Copied'); } catch (x) { $('#io').select(); } }
-  else if (b.id === 'load') { try { const j = JSON.parse($('#io').value); if (!j || !j.points) throw 0; S = merge(j); save(); toast('Backup loaded'); route(); } catch (x) { toast("That doesn't look like a Maxxed backup"); } }
+  else if (b.id === 'load') { try { const j = JSON.parse($('#io').value); if (!j || !j.points) throw 0; S = merge(j); save(); toast('Backup loaded'); route(); } catch (x) { toast("That doesn't look like a PointPilot backup"); } }
   else if (b.id === 'signout') { await api.signOut(); }
 });
 document.addEventListener('input', e => {
@@ -505,8 +505,8 @@ document.addEventListener('change', e => {
 function authScreen(mode, msg) {
   loaded = false;
   app.innerHTML = `<div class="center-screen auth"><form>
-    <div class="brand"><span class="mark">${LOGO}</span>Maxxed</div>
-    <p class="tag2">Get the most out of every point.</p>
+    <div class="brand"><span class="mark">${LOGO}</span>PointPilot</div>
+    <p class="tag2">Fly further on your points.</p>
     <label class="field"><span class="label">Email</span><input class="input" name="email" type="email" autocomplete="email" required></label>
     ${mode !== 'reset' ? `<label class="field"><span class="label">Password</span><input class="input" name="pw" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}" minlength="6" required></label>` : ''}
     <div class="err">${esc(msg || '')}</div>
@@ -528,7 +528,7 @@ function authScreen(mode, msg) {
     } catch (x) { err.textContent = x.message || 'Something went wrong.'; btn.disabled = false; }
   });
 }
-function loadingScreen() { app.innerHTML = `<div class="center-screen"><div class="box" style="text-align:center"><div class="brand" style="justify-content:center"><span class="mark">${LOGO}</span>Maxxed</div><div class="spinner"></div></div></div>`; }
+function loadingScreen() { app.innerHTML = `<div class="center-screen"><div class="box" style="text-align:center"><div class="brand" style="justify-content:center"><span class="mark">${LOGO}</span>PointPilot</div><div class="spinner"></div></div></div>`; }
 
 async function onSession(s) {
   const was = session && session.user && session.user.id;
@@ -549,7 +549,7 @@ async function onSession(s) {
   api.onAuth(s => { onSession(s); });
   await onSession(await api.session());
 })();
-window.__maxxed = { get state() { return S; } };
+window.__pointpilot = { get state() { return S; } };
 })();
 </script>
 </body>

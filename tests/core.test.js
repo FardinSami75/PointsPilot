@@ -1,9 +1,9 @@
 // Run: node tests/core.test.js
 const assert = require('assert');
-const C = require('../maxxed-core.js');
+const C = require('../pointpilot-core.js');
 global.window = {};
-require('../maxxed-data.js');
-const D = window.MaxxedData;
+require('../pointpilot-data.js');
+const D = window.PointPilotData;
 const mr = D.SOURCES.mr, opt = id => mr.options.find(o => o.id === id);
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
 
