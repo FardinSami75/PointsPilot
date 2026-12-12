@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maxxed</title>
+<meta name="description" content="See exactly what your credit card points are worth for travel, and which card to tap.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Maxxed">
+<meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F17" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface-2:#EBEFF7; --line:rgba(16,24,48,.09);
+  --text:#10131A; --muted:#5F6676; --faint:#9AA1AF;
+  --accent:#1E4FD8; --accent-soft:rgba(30,79,216,.10); --accent-ink:#FFFFFF;
+  --good:#1F7A52; --good-soft:rgba(31,122,82,.12); --warn:#B4541A; --warn-soft:rgba(180,84,26,.12); --danger:#C2412D;
+  --radius:18px; --shadow:0 1px 2px rgba(16,24,48,.04),0 6px 22px rgba(16,24,48,.06);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0C0F17; --surface:#151926; --surface-2:#1F2434; --line:rgba(255,255,255,.08);
+    --text:#EEF1F8; --muted:#A0A7B8; --faint:#6D7486; --accent:#7C9BFF; --accent-soft:rgba(124,155,255,.14); --accent-ink:#0C0F17;
+    --good:#4FD18F; --good-soft:rgba(79,209,143,.14); --warn:#FFAE6E; --warn-soft:rgba(255,174,110,.14); --danger:#FF7A6E;
+    --shadow:none; }
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{padding:calc(env(safe-area-inset-top) + 14px) 0 6px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--display)}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.mark svg{width:20px;height:20px}
+#sync{font-size:13px;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 12px;min-height:46px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;border-bottom:2.5px solid transparent}
+nav a[aria-current=page]{color:var(--accent);border-color:var(--accent)}
+main{padding:18px 0 calc(env(safe-area-inset-bottom) + 48px)}
+h2{font-size:clamp(26px,6vw,34px);font-weight:700;margin-bottom:4px}
+.lede{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.soft{background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.flex{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label,.label{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-height:46px}
+textarea{min-height:90px}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.quiet{background:transparent;color:var(--accent);padding:6px 4px;min-height:36px}
+.btn.del{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:15px;color:var(--muted);padding:6px 10px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.chips{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.chips button{min-height:52px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:600;text-align:left;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.bar{height:8px;background:var(--surface-2);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.small{font-size:13px;color:var(--muted)}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:var(--radius);padding:18px;margin:14px 0}
+.hero .big{font:700 clamp(36px,10vw,52px)/1 var(--display);margin:6px 0 8px}
+.hero .small{color:inherit;opacity:.85}
+details summary{list-style:none;cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+.opt summary{display:block}
+.opt .more{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+ul.plain{list-style:none;padding:0;margin:8px 0 0}
+ul.plain li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.plain li:last-child{border:0}
+.tips{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.tips li{margin:4px 0}
+.center-screen{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.auth form,.auth .box{width:min(380px,100%)}
+.auth .tag2{color:var(--muted);margin:8px 0 22px}
+.auth .err{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px}
+.auth .switch{font-size:14px;color:var(--muted);text-align:center;margin-top:18px}
+.field{margin-top:12px}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;margin:24px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scroll{overflow-x:auto}
+table.rates{width:100%;border-collapse:collapse;font-size:14px}
+table.rates th,table.rates td{padding:6px;text-align:left;border-bottom:1px solid var(--line)}
+table.rates input{min-height:40px;padding:6px 8px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center-screen"><div class="spinner"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="maxxed-data.js"></script>
+<script src="maxxed-core.js"></script>
+<script>
+(function () {
+'use strict';
+const D = window.MaxxedData, C = window.MaxxedCore, cfg = window.MAXXED_CONFIG || {};
+const app = document.getElementById('app');
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n0 = n => Math.round(+n || 0).toLocaleString('en-CA');
+const money = n => '$' + (+n || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money0 = n => '$' + Math.round(+n || 0).toLocaleString('en-CA');
+const cents = n => (+n || 0).toFixed(2).replace(/\.?0+$/, '') + '¢';
+const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l6-6 4 4 6-7"/><path d="M15 7h5v5"/></svg>';
+
+/* ---------------------------------------------------------------- backends */
+const TABLE = 'maxxed_state';
+function SupaBackend(client) {
+  return {
+    kind: 'cloud',
+    async session() { const { data } = await client.auth.getSession(); return data.session; },
+    onAuth(cb) { client.auth.onAuthStateChange((_e, s) => cb(s)); },
+    async signIn(email, password) { const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw error; },
+    async signUp(email, password) { const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; return data; },
+    async reset(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; },
+    async signOut() { await client.auth.signOut(); },
+    async load() { const { data, error } = await client.from(TABLE).select('data').maybeSingle(); if (error) throw error; return data ? data.data : null; },
+    async save(uid, d) { const { error } = await client.from(TABLE).upsert({ user_id: uid, data: d, updated_at: new Date().toISOString() }); if (error) throw error; }
+  };
+}
+function LocalBackend() {
+  const KEY = 'maxxed-demo-v1';
+  return {
+    kind: 'demo',
+    async session() { return { user: { id: 'demo', email: 'demo' } }; }, onAuth() {}, async signIn() {}, async signUp() {}, async reset() {},
+    async signOut() { location.href = location.pathname; },
+    async load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+    async save(_u, d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  };
+}
+const demo = /[?&]demo\b/.test(location.search);
+const configured = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY;
+const api = (!demo && configured && window.supabase)
+  ? SupaBackend(window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } }))
+  : LocalBackend();
+
+/* ------------------------------------------------------------------- state */
+const DEF = () => ({
+  v: 2,
+  points: { mr: 0, avion: 0, neo: 0 },
+  src: 'mr', vals: {}, tb: {},
+  cards: D.CARDS.map(c => ({ id: c.id, bal: 0, lim: 0, due: 0, variant: c.variant, rates: Object.assign({}, c.rates) })),
+  signups: [], perks: D.PERKS.map(p => Object.assign({}, p)), goals: [],
+  cat: 'grocery', tapMode: 'travel',
+  trip: { region: 'europe', cabin: 'bus', price: '', fees: '' }
+});
+let S = DEF(), session = null, loaded = false, saveTimer = null;
+function merge(d) {
+  const s = Object.assign(DEF(), d || {});
+  s.points = Object.assign(DEF().points, s.points);
+  s.trip = Object.assign(DEF().trip, s.trip);
+  s.cards = D.CARDS.map(c => Object.assign({ id: c.id, bal: 0, lim: 0, due: 0, variant: c.variant, rates: Object.assign({}, c.rates) }, (d && d.cards || []).find(x => x.id === c.id) || {}));
+  return s;
+}
+const sync = t => { const el = $('#sync'); if (el) el.textContent = t; };
+function save() {
+  if (!loaded) return;
+  clearTimeout(saveTimer); sync('Saving…');
+  saveTimer = setTimeout(async () => {
+    try { await api.save(session.user.id, S); sync(api.kind === 'demo' ? 'Demo · this browser only' : 'Saved'); }
+    catch (e) { sync('Not saved, check connection'); }
+  }, 700);
+}
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2200); }
+
+const card = id => S.cards.find(c => c.id === id);
+const cardDef = id => D.CARDS.find(c => c.id === id);
+const optById = id => { for (const [sid, s] of Object.entries(D.SOURCES)) { const o = s.options.find(x => x.id === id); if (o) return { sid, src: s, opt: o }; } return null; };
+const valOf = o => S.vals[o.id] != null ? +S.vals[o.id] : o.value;
+// Value of one of your points from a source: best for travel, or best cash-out.
+function pointValue(sid, mode) {
+  const src = D.SOURCES[sid];
+  const list = C.rank(1, src, S.vals, S.tb).filter(r => mode === 'travel' ? !r.opt.hotel : r.opt.kind === 'cash');
+  return list.length ? Math.max(...list.map(r => r.perPoint)) : 1;
+}
+
+/* ------------------------------------------------------------------ shell */
+const VIEWS = [['points', 'Points'], ['trips', 'Trips'], ['tap', 'Which card'], ['wallet', 'Wallet'], ['setup', 'Setup']];
+function shell() {
+  app.innerHTML = `<header><div class="wrap"><div class="brand"><span class="mark">${LOGO}</span>Maxxed</div><div id="sync"></div></div></header>
+  <nav><div class="wrap">${VIEWS.map(([k, l]) => `<a href="#${k}">${l}</a>`).join('')}</div></nav>
+  <main><div class="wrap" id="view"></div></main>`;
+  sync(api.kind === 'demo' ? 'Demo · this browser only' : 'Saved');
+}
+function route() {
+  if (!loaded) return;
+  const v = VIEWS.some(([k]) => '#' + k === location.hash) ? location.hash.slice(1) : 'points';
+  document.querySelectorAll('nav a').forEach(a => { if (a.hash === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  R[v]();
+}
+addEventListener('hashchange', route);
+
+/* ------------------------------------------------------------- points view */
+function viewPoints() {
+  const sid = S.src, src = D.SOURCES[sid];
+  $('#view').innerHTML = `<h2>What are my points worth?</h2>
+  <p class="lede">Enter your balance to see every way to use it, best first, and what each one can actually book.</p>
+  <div class="seg" role="group" aria-label="Points program">${Object.entries(D.SOURCES).map(([k, s]) => `<button data-src="${k}" aria-pressed="${k === sid}">${esc(s.short)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><div><label for="bal">Your ${esc(src.unit)}</label><input class="input" id="bal" type="number" inputmode="numeric" min="0" step="1000" value="${+S.points[sid] || ''}" placeholder="${sid === 'neo' ? '150' : '100000'}"></div></div>
+  <div id="ptsOut"></div>`;
+  ptsOut();
+}
+function ptsOut() {
+  const sid = S.src, src = D.SOURCES[sid];
+  const pts = +S.points[sid] || 0;
+  const list = C.rank(pts, src, S.vals, S.tb);
+  const top = list[0], floor = list.find(r => r.opt.kind === 'cash' && /credit|Cashback/.test(r.opt.name)) || list[list.length - 1];
+  const max = Math.max(...list.map(r => r.dollars), 1);
+  const shown = pts || (sid === 'neo' ? 0 : 100000);
+  const example = !pts && sid !== 'neo';
+  const L = example ? C.rank(shown, src, S.vals, S.tb) : list;
+  const T = L.find(r => !r.opt.hotel) || L[0], M = Math.max(...L.map(r => r.dollars), 1);
+  const H = L.find(r => r.opt.hotel && r.dollars > T.dollars);
+  $('#ptsOut').innerHTML = (sid === 'neo' ? `<div class="hero"><div class="small">Your Neo cashback</div><div class="big">${money(pts)}</div><div class="small">It's already cash. Put it toward any fare.</div></div>` :
+  `<div class="hero"><div class="small">${example ? 'Example: 100,000 points could be worth' : 'Up to'}</div><div class="big">${money0(T.dollars)}</div>
+  <div class="small">through ${esc(T.opt.name)}${T.miles ? ` (${n0(T.miles)} points)` : ''}, at ${cents(T.value)} each. ${floor ? `As a statement credit or gift cards: ${money0(C.dollars(shown, floor.opt, floor.value, 0))}.` : ''}</div></div>
+  ${H ? `<div class="soft small" style="margin-bottom:12px">For hotels, ${esc(H.opt.name)} is worth even more right now: ${money0(H.dollars)}${H.pct ? ` with its +${H.pct}% bonus` : ''}.</div>` : ''}`) +
+  `<p class="small">${esc(src.note)}</p>` +
+  (sid === 'neo' ? '' : L.map(r => optCard(r, M, shown)).join('')) +
+  `<div class="card"><h3 style="font-size:18px;margin-bottom:6px">Before you transfer</h3><ul class="tips">${D.TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+  <p class="small" style="margin:10px 0 0">Values are typical cents per point from <a href="${D.VALUES_SOURCE}" target="_blank" rel="noopener">Prince of Travel</a>. Data checked ${D.CHECKED}. Edit any value in Setup.</p></div>`;
+}
+function optCard(r, max, pts) {
+  const o = r.opt;
+  const awards = o.kind === 'transfer' ? D.AWARDS.filter(a => a.p === o.id) : [];
+  const tag = o.hotel ? '<span class="tag">Hotel</span>' : o.kind === 'cash' ? '<span class="tag">Fixed value</span>' : `<span class="tag acc">${esc(o.alliance || 'Airline')}</span>`;
+  const bonus = r.pct ? `<span class="tag good">+${r.pct}% bonus${o.bonus && S.tb[o.id] == null ? ' until ' + esc(o.bonus.ends) : ''}</span>` : '';
+  return `<details class="card opt"><summary>
+    <div class="flex"><strong>${esc(o.name)}</strong><span class="num" style="font-size:20px">${money0(r.dollars)}</span></div>
+    <div class="bar"><i style="width:${r.dollars / max * 100}%"></i></div>
+    <div class="flex"><span class="small">${o.kind === 'transfer' ? `${n0(r.miles)} points · 1:${+(C.rate(o, r.pct)).toFixed(2)} · worth ${cents(r.perPoint)} per your point` : `${cents(r.value)} per point`}</span><span>${tag} ${bonus}</span></div>
+  </summary><div class="more">
+    <p style="margin:0 0 8px">${esc(o.note)}</p>
+    ${o.kind === 'transfer' ? `<p class="small" style="margin:0">Transfer time: ${esc(o.time)} · Minimum ${n0(o.min)} · Can't be undone</p>` : ''}
+    ${awards.length ? `<div class="label" style="margin-top:12px">What ${n0(r.miles)} ${esc(o.name)} points can book (one-way, from Calgary)</div><ul class="plain">${awards.map(a => awardLines(a, r)).join('')}</ul>` : ''}
+    <div class="row" style="margin-top:12px">
+      ${o.kind === 'transfer' ? `<div><label for="tb-${o.id}">Transfer bonus %${o.bonus && o.bonus.ends >= C.today() ? ' (' + o.bonus.pct + '% until ' + o.bonus.ends + ')' : ''}</label><input class="input" id="tb-${o.id}" data-tb="${o.id}" type="number" inputmode="numeric" min="0" placeholder="${o.bonus && o.bonus.ends >= C.today() ? o.bonus.pct : '0'}" value="${S.tb[o.id] != null ? S.tb[o.id] : ''}"></div>` : ''}
+      <div><label for="val-${o.id}">Value, cents per ${o.kind === 'transfer' ? esc(o.name) + ' point' : 'point'}</label><input class="input" id="val-${o.id}" data-val="${o.id}" type="number" step="0.05" min="0" inputmode="decimal" value="${valOf(o)}"></div>
+    </div>
+  </div></details>`;
+}
+function awardLines(a, r) {
+  const reg = D.REGIONS.find(x => x.id === a.r);
+  return D.CABINS.filter(([k]) => a[k]).map(([k, l]) => {
+    const can = Math.floor(r.miles / a[k]);
+    return `<li><span>${esc(reg.name)} · ${l}<br><span class="small">${n0(a[k])} points</span></span><span class="${can ? 'tag good' : 'tag'}" style="align-self:center">${can ? '×' + can + ' one-way' + (can > 1 ? 's' : '') : 'Not enough'}</span></li>`;
+  }).join('');
+}
+
+/* -------------------------------------------------------------- trips view */
+function viewTrips() {
+  const t = S.trip;
+  $('#view').innerHTML = `<h2>Plan a trip</h2>
+  <p class="lede">Pick where you want to go. Maxxed shows every way to book it with your points, cheapest first, and whether you have enough.</p>
+  <div class="label">Where to (from Calgary)</div>
+  <div class="chips" id="regions">${D.REGIONS.map(r => `<button data-region="${r.id}" aria-pressed="${t.region === r.id}">${esc(r.name)}</button>`).join('')}</div>
+  <p class="small" id="regEg"></p>
+  <div class="label" style="margin-top:12px">Cabin</div>
+  <div class="seg" role="group" aria-label="Cabin">${D.CABINS.map(([k, l]) => `<button data-cabin="${k}" aria-pressed="${t.cabin === k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px">
+    <div><label for="price">Cash price of the same flight ($, optional)</label><input class="input" id="price" type="number" inputmode="decimal" min="0" value="${esc(t.price)}" placeholder="e.g. 3200"></div>
+    <div><label for="fees">Taxes on the points ticket ($, optional)</label><input class="input" id="fees" type="number" inputmode="decimal" min="0" value="${esc(t.fees)}" placeholder="e.g. 150"></div>
+  </div>
+  <div id="tripOut" style="margin-top:14px"></div>
+  <h3 style="font-size:22px;margin:26px 0 10px">My trip goals</h3>
+  <div id="goals"></div>`;
+  tripOut(); goalsOut();
+}
+function tripOut() {
+  const t = S.trip, reg = D.REGIONS.find(r => r.id === t.region);
+  $('#regEg').textContent = reg.eg;
+  const opts = C.tripOptions(t.region, t.cabin, D, S.tb);
+  const price = +t.price || 0, fees = +t.fees || 0;
+  const cabinName = D.CABINS.find(c => c[0] === t.cabin)[1];
+  let html = opts.length ? opts.map((o, i) => {
+    const src = D.SOURCES[o.source], have = +S.points[o.source] || 0, enough = have >= o.points;
+    const v = price ? C.cpp(price, fees, o.points) : 0;
+    return `<div class="card">
+      <div class="flex"><strong>${esc(o.opt.name)}</strong>${i === 0 ? '<span class="tag good">Cheapest</span>' : ''}</div>
+      <div class="flex" style="margin-top:6px"><span class="num" style="font-size:26px">${n0(o.points)} <span class="small" style="font-weight:500">${esc(src.short)}</span></span>
+        <span class="tag ${enough ? 'good' : 'warn'}">${enough ? 'You have enough' : 'Short ' + n0(o.points - have)}</span></div>
+      <div class="small">= ${n0(o.miles)} ${esc(o.opt.name)} points${o.pct ? ` (with +${o.pct}% bonus)` : ''} · ${esc(cabinName)}, one-way${price ? ` · worth <strong>${cents(v)}</strong> per point` : ''}</div>
+      <p class="small" style="margin:8px 0 0">${esc(o.award.how)}</p>
+      <p style="margin:10px 0 0"><button class="btn ghost" data-goal="${i}">Save as goal</button></p>
+    </div>`;
+  }).join('') : `<div class="card"><p style="margin:0">No points prices saved for ${esc(cabinName.toLowerCase())} to ${esc(reg.name)} yet. Try another cabin, or use the cash options below.</p></div>`;
+  if (price) {
+    const wj = Math.ceil(price * 100), mr = Math.ceil(price * 100);
+    html += `<div class="card"><h3 style="font-size:18px">Paying cash instead</h3><ul class="plain">
+      <li><span>WestJet points from ION+${t.region === 'west' || t.region === 'canada' || t.region === 'hawaii' || t.region === 'europe' ? '' : ' (if WestJet or a partner flies it)'}</span><span class="num">${n0(wj)} Avion</span></li>
+      <li><span>Neo cashback</span><span class="num">${money(price)}</span></li>
+      <li><span>Amex statement credit</span><span class="num">${n0(mr)} MR</span></li></ul>
+      <p class="small" style="margin:8px 0 0">Using MR this way gets 1¢ per point. A transfer above worth more than that is the better deal.</p></div>`;
+  }
+  $('#tripOut').innerHTML = html;
+  $('#tripOut').__opts = opts;
+}
+function goalsOut() {
+  const el = $('#goals'); if (!el) return;
+  if (!S.goals.length) { el.innerHTML = '<p class="small">Save a trip above to track how close you are.</p>'; return; }
+  el.innerHTML = S.goals.map(g => {
+    const o = optById(g.opt); if (!o) return '';
+    const pct = C.bonusPct(o.opt, S.tb[o.opt.id]);
+    const need = C.pointsNeeded(g.miles, o.opt, pct), have = +S.points[o.sid] || 0, left = Math.max(need - have, 0);
+    const p = need ? Math.min(have / need * 100, 100) : 0;
+    const c = cardDef(o.src.card), cd = card(c.id);
+    const best = Math.max(...Object.values(cd.rates).map(Number)), base = +cd.rates.other || 1;
+    return `<div class="card"><div class="flex"><strong>${esc(g.label)}</strong><span class="tag ${left ? '' : 'good'}">${left ? Math.floor(p) + '%' : 'Ready to book'}</span></div>
+      <div class="bar"><i style="width:${p}%;background:${left ? 'var(--accent)' : 'var(--good)'}"></i></div>
+      <div class="small">${n0(have)} of ${n0(need)} ${esc(o.src.short)} · ${esc(o.opt.name)} ${n0(g.miles)}</div>
+      ${left ? `<p class="small" style="margin:6px 0 0">${n0(left)} to go: about ${money0(left / best)} of spending on your ${esc(c.name)} in its ${best}x categories, or ${money0(left / base)} on everything else.</p>` : ''}
+      <p style="margin:10px 0 0"><button class="btn del" data-delgoal="${g.id}">Remove</button></p></div>`;
+  }).join('');
+}
+
+/* ---------------------------------------------------------------- tap view */
+function viewTap() {
+  $('#view').innerHTML = `<h2>Which card should I tap?</h2>
+  <p class="lede">Pick where you're paying. Cards are ranked by what you get back per dollar.</p>
+  <div class="seg" role="group" aria-label="Value points for">${[['travel', 'Saving for travel'], ['cash', 'Want cash value']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${S.tapMode === k}">${l}</button>`).join('')}</div>
+  <div class="chips" id="cats" style="margin-top:12px">${D.CATS.map(([k, l]) => `<button data-cat="${k}" aria-pressed="${S.cat === k}">${l}</button>`).join('')}</div>
+  <div class="row" style="max-width:300px;margin-top:12px"><div><label for="amt">Purchase amount ($)</label><input class="input" id="amt" type="number" inputmode="decimal" min="0" value="50"></div></div>
+  <div id="tapOut" style="margin-top:14px"></div>`;
+  tapOut();
+}
+function tapOut() {
+  const amt = +$('#amt').value || 0;
+  const list = S.cards.map(c => {
+    const d = cardDef(c.id), pv = d.src === 'neo' ? 1 : pointValue(d.src, S.tapMode);
+    const rate = +c.rates[S.cat] || 0;
+    return { c, d, rate, pv, eff: d.src === 'neo' ? rate : rate * pv };
+  }).sort((a, b) => b.eff - a.eff);
+  const top = list[0], max = top.eff || 1;
+  const how = r => r.d.src === 'neo' ? `${r.rate}% cashback` : `${r.rate}x points at ${cents(r.pv)} each`;
+  const notes = [D.CAT_NOTES[S.cat], top.d.net === 'Amex' ? 'Make sure the store takes Amex. If not, use the next card down.' : ''].filter(Boolean);
+  $('#tapOut').innerHTML = `<div class="hero" style="margin-top:0"><div class="small">Tap your</div><h3 style="font-size:26px;margin:6px 0 10px">${esc(top.d.name)}</h3>
+    <div class="big">${top.eff.toFixed(2)}%</div><div class="small">back · ${money(amt * top.eff / 100)} on ${money(amt)} · ${how(top)}</div></div>
+    <div class="card">${list.map(r => `<div style="padding:8px 0"><div class="flex"><strong>${esc(r.d.name)}</strong><span class="num">${r.eff.toFixed(2)}%</span></div><div class="bar"><i style="width:${r.eff / max * 100}%"></i></div><div class="small">${money(amt * r.eff / 100)} back · ${how(r)}</div></div>`).join('')}
+    ${notes.length ? `<ul class="tips" style="margin-top:8px">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    <p class="small" style="margin:10px 0 0">${S.tapMode === 'travel' ? 'Travel mode values each point at its best transfer (Amex MR via Aeroplan, ION+ via WestJet).' : 'Cash mode values Amex MR at 1¢ (statement credit) and ION+ at 0.71¢ (gift cards).'}</p></div>`;
+}
+
+/* -------------------------------------------------------------- wallet view */
+function viewWallet() {
+  $('#view').innerHTML = `<h2>Wallet</h2>
+  <p class="lede">Points balances, card balances, due dates, sign-up bonuses and perks.</p>
+  <div class="card"><div class="flex"><h3 style="font-size:18px">Points balances</h3><span class="num" id="ptsTotal" style="font-size:22px"></span></div>
+    <div class="row" style="margin-top:10px">${Object.entries(D.SOURCES).map(([k, s]) => `<div><label for="pt-${k}">${esc(s.short)} (${esc(s.unit)})</label><input class="input" id="pt-${k}" data-pt="${k}" type="number" inputmode="decimal" min="0" value="${+S.points[k] || ''}"><div class="small" id="ptv-${k}"></div></div>`).join('')}</div>
+    <p class="small" style="margin:8px 0 0">Total uses each program's best travel value.</p></div>
+  <div class="card" id="util"></div>
+  <div id="cardList"></div>
+  <h3 style="font-size:22px;margin:24px 0 10px">Sign-up bonuses</h3>
+  <div id="signups"></div>
+  <div class="card"><div class="row">
+    <div><label for="bCard">Card</label><select id="bCard">${D.CARDS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div><label for="bWhat">Reward</label><input class="input" id="bWhat" placeholder="60,000 MR points"></div>
+    <div><label for="bTarget">Spend target ($)</label><input class="input" id="bTarget" type="number" inputmode="decimal" min="0"></div>
+    <div><label for="bSpent">Spent so far ($)</label><input class="input" id="bSpent" type="number" inputmode="decimal" min="0" value="0"></div>
+    <div><label for="bEnd">Deadline</label><input class="input" id="bEnd" type="date"></div></div>
+    <p style="margin:12px 0 0"><button class="btn" id="bAdd">Add bonus</button></p></div>
+  <h3 style="font-size:22px;margin:24px 0 10px">Card perks</h3>
+  <div id="perks"></div>
+  <div class="card"><div class="row">
+    <div><label for="pCard">Card</label><select id="pCard">${D.CARDS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div><label for="pName">Perk</label><input class="input" id="pName" placeholder="Annual travel credit"></div>
+    <div><label for="pVal">Value ($)</label><input class="input" id="pVal" type="number" inputmode="decimal" min="0"></div>
+    <div><label for="pNote">Resets / expires</label><input class="input" id="pNote" placeholder="Card anniversary"></div></div>
+    <p style="margin:12px 0 0"><button class="btn" id="pAdd">Add perk</button></p></div>`;
+  walletOut();
+}
+function walletOut() {
+  let total = 0;
+  for (const k of Object.keys(D.SOURCES)) { const v = k === 'neo' ? +S.points.neo || 0 : (+S.points[k] || 0) * pointValue(k, 'travel') / 100; total += v; const el = $('#ptv-' + k); if (el) el.textContent = 'Worth up to ' + money0(v); }
+  $('#ptsTotal').textContent = money0(total);
+  const bal = S.cards.reduce((a, c) => a + (+c.bal || 0), 0), lim = S.cards.reduce((a, c) => a + (+c.lim || 0), 0), u = lim ? bal / lim * 100 : 0;
+  $('#util').innerHTML = `<div class="flex"><div><div class="small">Total card balance</div><div class="num" style="font-size:28px">${money(bal)}</div></div>
+    <div style="text-align:right"><div class="small">Utilization</div><div class="num" style="font-size:28px;color:${u > 30 ? 'var(--warn)' : 'var(--good)'}">${lim ? u.toFixed(0) + '%' : '–'}</div></div></div>
+    <div class="bar"><i style="width:${Math.min(u, 100)}%;background:${u > 30 ? 'var(--warn)' : 'var(--accent)'}"></i></div><div class="small">of ${money(lim)} total limit. Under 30% helps your credit score.</div>`;
+  $('#cardList').innerHTML = S.cards.map(c => {
+    const d = cardDef(c.id), cu = c.lim ? c.bal / c.lim * 100 : 0, n = C.nextDue(c.due);
+    const due = n ? `<span class="tag ${n.days <= 5 ? 'warn' : ''}">Due ${n.date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })} · ${n.days === 0 ? 'today' : n.days + ' days'}</span>` : '<span class="tag">Set a due day</span>';
+    return `<div class="card"><div class="flex"><strong>${esc(d.name)}</strong>${due}</div>
+      <div class="bar"><i style="width:${Math.min(cu, 100)}%;background:${cu > 30 ? 'var(--warn)' : 'var(--accent)'}"></i></div><div class="small">${c.lim ? cu.toFixed(0) + '% used' : 'Add your limit'}</div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="bal-${c.id}">Balance ($)</label><input class="input" id="bal-${c.id}" data-k="bal" data-c="${c.id}" type="number" inputmode="decimal" min="0" value="${+c.bal || ''}"></div>
+        <div><label for="lim-${c.id}">Limit ($)</label><input class="input" id="lim-${c.id}" data-k="lim" data-c="${c.id}" type="number" inputmode="decimal" min="0" value="${+c.lim || ''}"></div>
+        <div><label for="due-${c.id}">Due day of month</label><input class="input" id="due-${c.id}" data-k="due" data-c="${c.id}" type="number" inputmode="numeric" min="1" max="31" value="${+c.due || ''}"></div></div>
+      <p style="margin:10px 0 0"><button class="btn ghost" data-paid="${c.id}">Mark paid in full</button></p></div>`;
+  }).join('');
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  $('#signups').innerHTML = S.signups.length ? S.signups.map(b => {
+    const p = b.target ? Math.min(b.spent / b.target * 100, 100) : 0, left = Math.max(b.target - b.spent, 0), done = left <= 0;
+    const days = b.end ? Math.round((new Date(b.end + 'T00:00') - t) / 864e5) : null;
+    const st = done ? '<span class="tag good">Target hit</span>' : days == null ? '' : days < 0 ? '<span class="tag warn">Deadline passed</span>' : `<span class="tag">${days} days left</span>`;
+    return `<div class="card"><div class="flex"><strong>${esc((cardDef(b.card) || {}).name)}</strong>${st}</div><p style="margin:4px 0 0">${esc(b.what)}</p>
+      <div class="bar"><i style="width:${p}%;background:${done ? 'var(--good)' : 'var(--accent)'}"></i></div>
+      <div class="small">${money(b.spent)} of ${money(b.target)}${!done && days > 0 ? ` · ${money(left)} to go · about ${money(left / days)}/day` : ''}</div>
+      <div class="row" style="margin-top:10px"><div><label for="add-${b.id}">Add spend ($)</label><input class="input" id="add-${b.id}" type="number" inputmode="decimal" min="0"></div>
+      <div style="display:flex;gap:8px;align-items:flex-end"><button class="btn" data-addspend="${b.id}">Add</button><button class="btn del" data-delb="${b.id}">Delete</button></div></div></div>`;
+  }).join('') : '<p class="small">No bonuses yet. Add one below.</p>';
+  $('#perks').innerHTML = S.perks.length ? S.perks.map(p => `<div class="card"><div class="flex"><strong>${esc(p.name)}</strong>${+p.val ? `<span class="num">${money0(p.val)}</span>` : ''}</div>
+    <div class="small">${esc((cardDef(p.card) || {}).name)}${p.note ? ' · ' + esc(p.note) : ''}</div>
+    <p class="flex" style="justify-content:flex-start;margin:10px 0 0"><button class="btn ${p.used ? '' : 'ghost'}" data-used="${p.id}" aria-pressed="${!!p.used}">${p.used ? 'Used ✓' : 'Mark used'}</button><button class="btn del" data-delp="${p.id}">Delete</button></p></div>`).join('')
+    : '<p class="small">No perks listed.</p>';
+}
+
+/* --------------------------------------------------------------- setup view */
+function viewSetup() {
+  const neo = card('neo');
+  $('#view').innerHTML = `<h2>Setup</h2>
+  <p class="lede">Rates and values are preloaded as of ${D.CHECKED}. Banks change them, so edit anything here.</p>
+  <div class="card"><h3 style="font-size:18px;margin-bottom:10px">Your cards</h3>
+    <div class="row"><div><label for="neoVar">Your Neo World version</label><select id="neoVar">${[['gg', 'Gas & Grocery'], ['sd', 'Shop & Dine'], ['ev', 'Everywhere (1%)']].map(([k, l]) => `<option value="${k}" ${neo.variant === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+    <div class="scroll" style="margin-top:12px"><table class="rates"><thead><tr><th>Category</th>${S.cards.map(c => { const d = cardDef(c.id); return `<th>${esc(d.name.split(' ').slice(0, 2).join(' '))}<br><span class="small">${d.src === 'neo' ? '% back' : 'pts per $'}</span></th>`; }).join('')}</tr></thead>
+    <tbody>${D.CATS.map(([k, l]) => `<tr><td>${l}</td>${S.cards.map(c => `<td><input class="input" aria-label="${esc(cardDef(c.id).name)} ${l}" data-rate="${c.id}" data-cat="${k}" type="number" step="0.1" min="0" inputmode="decimal" value="${c.rates[k]}"></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3 style="font-size:18px">Point values</h3><p class="small">Cents per point you expect to get. Change them if you value a program differently.</p>
+    ${Object.entries(D.SOURCES).filter(([k]) => k !== 'neo').map(([k, s]) => `<div class="label" style="margin-top:12px">${esc(s.name)}</div><div class="row">${s.options.map(o => `<div><label for="sv-${o.id}">${esc(o.name)}</label><input class="input" id="sv-${o.id}" data-val="${o.id}" type="number" step="0.05" min="0" inputmode="decimal" value="${valOf(o)}"></div>`).join('')}</div>`).join('')}
+    <p style="margin:12px 0 0"><button class="btn ghost" id="resetVals">Reset values and bonuses</button></p></div>
+  <div class="card"><h3 style="font-size:18px">Backup</h3><p class="small">Copy your data, or paste a backup to restore it.</p>
+    <textarea class="input" id="io" rows="3"></textarea>
+    <p class="flex" style="justify-content:flex-start;margin:10px 0 0"><button class="btn ghost" id="copy">Copy my data</button><button class="btn ghost" id="load">Load pasted data</button></p></div>
+  <div class="card"><div class="flex"><div><strong>Account</strong><div class="small">${esc(session && session.user && session.user.email)}${api.kind === 'demo' ? ' (data stays in this browser)' : ' · same login as Outflow and Squared'}</div></div><button class="btn ghost" id="signout">Sign out</button></div></div>`;
+}
+
+const R = { points: viewPoints, trips: viewTrips, tap: viewTap, wallet: viewWallet, setup: viewSetup };
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !loaded) return;
+  const d = b.dataset;
+  if (d.src) { S.src = d.src; save(); viewPoints(); }
+  else if (d.region) { S.trip.region = d.region; save(); document.querySelectorAll('[data-region]').forEach(x => x.setAttribute('aria-pressed', x === b)); tripOut(); }
+  else if (d.cabin) { S.trip.cabin = d.cabin; save(); document.querySelectorAll('[data-cabin]').forEach(x => x.setAttribute('aria-pressed', x === b)); tripOut(); }
+  else if (d.goal != null) {
+    const o = $('#tripOut').__opts[+d.goal]; const reg = D.REGIONS.find(r => r.id === S.trip.region), cab = D.CABINS.find(c => c[0] === S.trip.cabin)[1];
+    S.goals.push({ id: 'g' + Date.now(), label: `${reg.name}, ${cab.toLowerCase()} (${o.opt.name})`, opt: o.opt.id, miles: o.miles });
+    save(); goalsOut(); toast('Goal saved');
+  }
+  else if (d.delgoal) { S.goals = S.goals.filter(g => g.id !== d.delgoal); save(); goalsOut(); }
+  else if (d.mode) { S.tapMode = d.mode; save(); document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); tapOut(); }
+  else if (d.cat && b.closest('#cats')) { S.cat = d.cat; save(); document.querySelectorAll('#cats button').forEach(x => x.setAttribute('aria-pressed', x === b)); tapOut(); }
+  else if (d.paid) { card(d.paid).bal = 0; save(); walletOut(); }
+  else if (d.addspend) { const x = +$('#add-' + d.addspend).value || 0, bo = S.signups.find(q => q.id === d.addspend); if (x > 0) { bo.spent = +bo.spent + x; save(); walletOut(); } }
+  else if (d.delb) { S.signups = S.signups.filter(q => q.id !== d.delb); save(); walletOut(); }
+  else if (d.used) { const p = S.perks.find(q => q.id === d.used); p.used = !p.used; save(); walletOut(); }
+  else if (d.delp) { S.perks = S.perks.filter(q => q.id !== d.delp); save(); walletOut(); }
+  else if (b.id === 'bAdd') {
+    const t = +$('#bTarget').value || 0; if (!t) return $('#bTarget').focus();
+    S.signups.push({ id: 'b' + Date.now(), card: $('#bCard').value, what: $('#bWhat').value.trim() || 'Welcome bonus', target: t, spent: +$('#bSpent').value || 0, end: $('#bEnd').value });
+    save(); viewWallet();
+  }
+  else if (b.id === 'pAdd') {
+    const nm = $('#pName').value.trim(); if (!nm) return $('#pName').focus();
+    S.perks.push({ id: 'p' + Date.now(), card: $('#pCard').value, name: nm, val: +$('#pVal').value || 0, note: $('#pNote').value.trim(), used: false });
+    save(); viewWallet();
+  }
+  else if (b.id === 'resetVals') { S.vals = {}; S.tb = {}; save(); viewSetup(); toast('Values reset'); }
+  else if (b.id === 'copy') { const j = JSON.stringify(S); $('#io').value = j; try { await navigator.clipboard.writeText(j); toast('Copied'); } catch (x) { $('#io').select(); } }
+  else if (b.id === 'load') { try { const j = JSON.parse($('#io').value); if (!j || !j.points) throw 0; S = merge(j); save(); toast('Backup loaded'); route(); } catch (x) { toast("That doesn't look like a Maxxed backup"); } }
+  else if (b.id === 'signout') { await api.signOut(); }
+});
+document.addEventListener('input', e => {
+  const i = e.target; if (!loaded) return;
+  if (i.id === 'bal') { S.points[S.src] = Math.max(0, +i.value || 0); save(); ptsOut(); }
+  else if (i.id === 'price' || i.id === 'fees') { S.trip[i.id] = i.value; save(); tripOut(); }
+  else if (i.id === 'amt') tapOut();
+});
+document.addEventListener('change', e => {
+  const i = e.target, d = i.dataset; if (!loaded) return;
+  if (d.tb) { if (i.value === '') delete S.tb[d.tb]; else S.tb[d.tb] = Math.max(0, +i.value || 0); save(); if ($('#ptsOut')) ptsOut(); }
+  else if (d.val) { if (i.value === '') delete S.vals[d.val]; else S.vals[d.val] = Math.max(0, +i.value || 0); save(); if ($('#ptsOut')) ptsOut(); }
+  else if (d.pt) { S.points[d.pt] = Math.max(0, +i.value || 0); save(); walletOut(); }
+  else if (d.k && d.c) { card(d.c)[d.k] = Math.max(0, +i.value || 0); save(); walletOut(); }
+  else if (d.rate) { card(d.rate).rates[d.cat] = Math.max(0, +i.value || 0); save(); }
+  else if (i.id === 'neoVar') { const c = card('neo'); c.variant = i.value; c.rates = Object.assign({}, D.NEO[i.value]); save(); viewSetup(); }
+});
+
+/* ---------------------------------------------------------------- auth & start */
+function authScreen(mode, msg) {
+  loaded = false;
+  app.innerHTML = `<div class="center-screen auth"><form>
+    <div class="brand"><span class="mark">${LOGO}</span>Maxxed</div>
+    <p class="tag2">Get the most out of every point.</p>
+    <label class="field"><span class="label">Email</span><input class="input" name="email" type="email" autocomplete="email" required></label>
+    ${mode !== 'reset' ? `<label class="field"><span class="label">Password</span><input class="input" name="pw" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}" minlength="6" required></label>` : ''}
+    <div class="err">${esc(msg || '')}</div>
+    <button class="btn block" type="submit" style="margin-top:12px">${mode === 'up' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'}</button>
+    <p class="switch">${mode === 'in' ? `Same login as Outflow and Squared. <button type="button" class="btn quiet" data-auth="reset">Forgot password?</button><br>New here? <button type="button" class="btn quiet" data-auth="up">Create an account</button>`
+      : `<button type="button" class="btn quiet" data-auth="in">Back to sign in</button>`}</p>
+  </form></div>`;
+  const form = app.querySelector('form');
+  form.addEventListener('click', e => { const m = e.target.closest('[data-auth]'); if (m) authScreen(m.dataset.auth); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = form.querySelector('.err'), btn = form.querySelector('[type=submit]');
+    const email = form.elements.namedItem('email').value.trim(), pw = form.elements.namedItem('pw') ? form.elements.namedItem('pw').value : '';
+    btn.disabled = true; err.textContent = '';
+    try {
+      if (mode === 'in') await api.signIn(email, pw);
+      else if (mode === 'reset') { await api.reset(email); return authScreen('in', 'Check your email for a reset link.'); }
+      else { const d = await api.signUp(email, pw); if (!d.session) return authScreen('in', 'Check your email and tap the confirmation link, then sign in.'); }
+    } catch (x) { err.textContent = x.message || 'Something went wrong.'; btn.disabled = false; }
+  });
+}
+function loadingScreen() { app.innerHTML = `<div class="center-screen"><div class="box" style="text-align:center"><div class="brand" style="justify-content:center"><span class="mark">${LOGO}</span>Maxxed</div><div class="spinner"></div></div></div>`; }
+
+async function onSession(s) {
+  const was = session && session.user && session.user.id;
+  session = s;
+  if (!s) { S = DEF(); return authScreen('in'); }
+  if (was && was === s.user.id && loaded) return;
+  loaded = false; loadingScreen();
+  try { S = merge(await api.load()); }
+  catch (x) { app.innerHTML = `<div class="center-screen"><div class="box" style="text-align:center"><p>Couldn't load your data. Check your connection.</p><button class="btn" onclick="location.reload()">Try again</button></div></div>`; return; }
+  loaded = true; shell(); route();
+}
+(async function start() {
+  loadingScreen();
+  if (!demo && configured && !window.supabase) {
+    app.innerHTML = `<div class="center-screen"><div class="box" style="text-align:center"><p>Couldn't reach the server. Check your connection and try again.</p><button class="btn" onclick="location.reload()">Try again</button></div></div>`;
+    return;
+  }
+  api.onAuth(s => { onSession(s); });
+  await onSession(await api.session());
+})();
+window.__maxxed = { get state() { return S; } };
+})();
+</script>
+</body>
+</html>
