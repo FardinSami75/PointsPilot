@@ -89,12 +89,12 @@ const AWARDS = [
 const VALUES_SOURCE = 'https://princeoftravel.com/points-valuations';
 
 // Default earn rates for the card picker (points or % per $1).
-const CATS = [['grocery','Groceries'],['dining','Restaurants'],['delivery','Food delivery'],['gas','Gas & EV'],['rides','Rideshare & transit'],['streaming','Streaming & subs'],['recurring','Bills & recurring'],['drugstore','Drugstore'],['travel','Travel'],['superstore','Costco / Walmart'],['other','Everything else']];
+const CATS = [['grocery','Groceries'],['dining','Restaurants'],['delivery','Food delivery'],['gas','Gas & EV'],['rides','Rideshare & transit'],['streaming','Streaming & subs'],['recurring','Bills & recurring'],['drugstore','Drugstore'],['travel','Travel'],['superstore','Costco / Walmart'],['shopping','Shopping & retail'],['other','Everything else']];
 const mk = (base, o) => Object.fromEntries(CATS.map(([k]) => [k, o[k] != null ? o[k] : base]));
-const NEO = { gg: mk(.5, { grocery: 2, gas: 2, recurring: 2, streaming: 2 }), sd: mk(.5, { dining: 2, delivery: 2, superstore: 2 }), ev: mk(1, {}) };
+const NEO = { gg: mk(.5, { grocery: 2, gas: 2, recurring: 2, streaming: 2 }), sd: mk(.5, { dining: 2, delivery: 2, shopping: 2 }), ev: mk(1, {}) };
 const CARDS = [
   { id: 'amex', name: 'Amex Gold Rewards',    net: 'Amex',       src: 'mr',    rates: mk(1, { grocery: 2, gas: 2, drugstore: 2, travel: 2 }) },
-  { id: 'neo',  name: 'Neo World Mastercard', net: 'Mastercard', src: 'neo',   variant: 'gg', rates: Object.assign({}, NEO.gg) },
+  { id: 'neo',  name: 'Neo World Mastercard', net: 'Mastercard', src: 'neo',   variant: 'sd', rates: Object.assign({}, NEO.sd) },
   { id: 'ion',  name: 'RBC ION+ Visa',        net: 'Visa',       src: 'avion', rates: mk(1, { grocery: 3, dining: 3, delivery: 3, gas: 3, rides: 3, streaming: 3 }) }
 ];
 const CAT_NOTES = {
@@ -102,7 +102,9 @@ const CAT_NOTES = {
   superstore: 'Costco in Canada takes Mastercard only. Amex Gold gives just 1x at superstores and warehouse clubs.',
   gas: 'With ION+ linked to Petro-Points you also save 3¢/L at Petro-Canada.',
   recurring: "Neo's boosted rates have monthly spend limits. Check the Neo app.",
-  streaming: 'Neo counts subscriptions as recurring payments.',
+  streaming: 'On the Neo Gas & Grocery card, subscriptions count as recurring payments.',
+  shopping: 'Neo Shop & Dine gives 2% on shopping. Check the Neo app for which stores count.',
+  dining: 'Neo Shop & Dine gives 2% on food and drink. ION+ gives 3x Avion points.',
   travel: 'For trips, Amex MR points are worth about 2¢ each through Aeroplan, so 2x on Amex beats 1x elsewhere.'
 };
 

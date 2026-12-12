@@ -174,7 +174,10 @@ function merge(d) {
   const s = Object.assign(DEF(), d || {});
   s.points = Object.assign(DEF().points, s.points);
   s.trip = Object.assign(DEF().trip, s.trip);
-  s.cards = D.CARDS.map(c => Object.assign({ id: c.id, bal: 0, lim: 0, due: 0, variant: c.variant, rates: Object.assign({}, c.rates) }, (d && d.cards || []).find(x => x.id === c.id) || {}));
+  s.cards = D.CARDS.map(c => {
+    const saved = (d && d.cards || []).find(x => x.id === c.id) || {};
+    return Object.assign({ id: c.id, bal: 0, lim: 0, due: 0, variant: c.variant }, saved, { rates: Object.assign({}, c.rates, saved.rates) });
+  });
   return s;
 }
 const sync = t => { const el = $('#sync'); if (el) el.textContent = t; };
