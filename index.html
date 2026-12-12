@@ -137,7 +137,6 @@ function SupaBackend(client) {
     async session() { const { data } = await client.auth.getSession(); return data.session; },
     onAuth(cb) { client.auth.onAuthStateChange((_e, s) => cb(s)); },
     async signIn(email, password) { const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw error; },
-    async signUp(email, password) { const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; return data; },
     async reset(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error; },
     async signOut() { await client.auth.signOut(); },
     async load() { const { data, error } = await client.from(TABLE).select('data').maybeSingle(); if (error) throw error; return data ? data.data : null; },
@@ -148,7 +147,7 @@ function LocalBackend() {
   const KEY = 'pointspilot-demo-v1';
   return {
     kind: 'demo',
-    async session() { return { user: { id: 'demo', email: 'demo' } }; }, onAuth() {}, async signIn() {}, async signUp() {}, async reset() {},
+    async session() { return { user: { id: 'demo', email: 'demo' } }; }, onAuth() {}, async signIn() {}, async reset() {},
     async signOut() { location.href = location.pathname; },
     async load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
     async save(_u, d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
@@ -445,7 +444,7 @@ function viewSetup() {
   <div class="card"><h3 style="font-size:18px">Backup</h3><p class="small">Copy your data, or paste a backup to restore it.</p>
     <textarea class="input" id="io" rows="3"></textarea>
     <p class="flex" style="justify-content:flex-start;margin:10px 0 0"><button class="btn ghost" id="copy">Copy my data</button><button class="btn ghost" id="load">Load pasted data</button></p></div>
-  <div class="card"><div class="flex"><div><strong>Account</strong><div class="small">${esc(session && session.user && session.user.email)}${api.kind === 'demo' ? ' (data stays in this browser)' : ' · same login as Outflow and Squared'}</div></div><button class="btn ghost" id="signout">Sign out</button></div></div>`;
+  <div class="card"><div class="flex"><div><strong>Account</strong><div class="small">${esc(session && session.user && session.user.email)}${api.kind === 'demo' ? ' (data stays in this browser)' : ''}</div></div><button class="btn ghost" id="signout">Sign out</button></div></div>`;
 }
 
 const R = { points: viewPoints, trips: viewTrips, tap: viewTap, wallet: viewWallet, setup: viewSetup };
@@ -508,10 +507,10 @@ function authScreen(mode, msg) {
     <div class="brand"><span class="mark">${LOGO}</span>PointsPilot</div>
     <p class="tag2">Fly further on your points.</p>
     <label class="field"><span class="label">Email</span><input class="input" name="email" type="email" autocomplete="email" required></label>
-    ${mode !== 'reset' ? `<label class="field"><span class="label">Password</span><input class="input" name="pw" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}" minlength="6" required></label>` : ''}
+    ${mode !== 'reset' ? `<label class="field"><span class="label">Password</span><input class="input" name="pw" type="password" autocomplete="current-password" minlength="6" required></label>` : ''}
     <div class="err">${esc(msg || '')}</div>
-    <button class="btn block" type="submit" style="margin-top:12px">${mode === 'up' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'}</button>
-    <p class="switch">${mode === 'in' ? `Same login as Outflow and Squared. <button type="button" class="btn quiet" data-auth="reset">Forgot password?</button><br>New here? <button type="button" class="btn quiet" data-auth="up">Create an account</button>`
+    <button class="btn block" type="submit" style="margin-top:12px">${mode === 'reset' ? 'Send reset link' : 'Sign in'}</button>
+    <p class="switch">${mode === 'in' ? `<button type="button" class="btn quiet" data-auth="reset">Forgot password?</button>`
       : `<button type="button" class="btn quiet" data-auth="in">Back to sign in</button>`}</p>
   </form></div>`;
   const form = app.querySelector('form');
@@ -524,7 +523,6 @@ function authScreen(mode, msg) {
     try {
       if (mode === 'in') await api.signIn(email, pw);
       else if (mode === 'reset') { await api.reset(email); return authScreen('in', 'Check your email for a reset link.'); }
-      else { const d = await api.signUp(email, pw); if (!d.session) return authScreen('in', 'Check your email and tap the confirmation link, then sign in.'); }
     } catch (x) { err.textContent = x.message || 'Something went wrong.'; btn.disabled = false; }
   });
 }

@@ -1,4 +1,4 @@
-// PointsPilot settings. Uses the OutFlow Supabase project (same login as Outflow and Squared).
+// PointsPilot settings. To use your own copy, replace these with your Supabase project URL and publishable key (see README).
 // The publishable key is meant to be public: row-level security keeps your data private.
 window.POINTSPILOT_CONFIG = {
   SUPABASE_URL: 'https://torrludamgectqxopcnt.supabase.co',

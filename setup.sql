@@ -1,6 +1,5 @@
 -- PointsPilot database setup
--- PointsPilot shares the OutFlow Supabase project (same login). Its only table starts with "pointspilot_",
--- so it never touches Outflow's or Squared's data.
+-- Creates the one table PointsPilot needs, with row-level security so each login only sees its own row.
 -- Paste into Supabase → SQL Editor → Run. Safe to run more than once.
 
 -- One row per login holding all of the app's data as JSON.
