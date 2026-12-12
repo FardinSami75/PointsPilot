@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#0C0F17" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -43,8 +44,8 @@ a{color:var(--accent)}
 header{padding:calc(env(safe-area-inset-top) + 14px) 0 6px}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--display)}
-.mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
-.mark svg{width:20px;height:20px}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2E63F0,#1638B8);color:var(--accent-ink);display:grid;place-items:center}
+.mark svg{width:22px;height:22px}
 #sync{font-size:13px;color:var(--muted)}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
@@ -126,7 +127,7 @@ const n0 = n => Math.round(+n || 0).toLocaleString('en-CA');
 const money = n => '$' + (+n || 0).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money0 = n => '$' + Math.round(+n || 0).toLocaleString('en-CA');
 const cents = n => (+n || 0).toFixed(2).replace(/\.?0+$/, '') + '¢';
-const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l6-6 4 4 6-7"/><path d="M15 7h5v5"/></svg>';
+const LOGO = '<svg viewBox="80 110 352 302" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="54"><path d="M120 372V160l136 140 116-128" stroke="#fff"/><path d="M300 150h92v92" stroke="#FFC24B"/></svg>';
 
 /* ---------------------------------------------------------------- backends */
 const TABLE = 'maxxed_state';
